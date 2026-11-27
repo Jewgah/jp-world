@@ -55,12 +55,6 @@ export default
         1000
     ],
     [
-        'whisper',
-        'It\'s About Sending A Message',
-        'Post a whisper.',
-        1
-    ],
-    [
         'sea',
         'Under the sea',
         'Go make friend with the fishes.',
@@ -134,12 +128,6 @@ export default
         1
     ],
     [
-        'circuitLeaderboard',
-        'Early Bird gets the Worm',
-        'Make it to the leaderboard.',
-        1
-    ],
-    [
         'fullDay',
         'Don’t you have work to do?',
         'Spend a full day cycle here in one go.',
@@ -197,12 +185,6 @@ export default
         'waterfall',
         'Gamer instinct',
         'What did you expect? A treasure?',
-        1
-    ],
-    [
-        'fan',
-        'You’re my only fan',
-        'Spawn a fan.',
         1
     ],
     [

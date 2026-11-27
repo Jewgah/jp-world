@@ -24,7 +24,7 @@ export class TimeMachineArea extends Area
             InteractivePoints.STATE_CONCEALED,
             () =>
             {
-                window.open('https://2019.bruno-simon.com')
+                window.open('https://jordanperez.dev', '_blank', 'noopener')
             },
             () =>
             {
@@ -47,8 +47,8 @@ export class TimeMachineArea extends Area
         let collideIndex = 0
 
         const screenTextures = [
-            this.game.resources.timeMachineScreenFolioTexture,
-            this.game.resources.timeMachineScreenMGSTexture,
+            this.game.resources.timeMachineScreenSiteTexture,
+            this.game.resources.timeMachineScreenPressTexture,
         ]
 
         const alertSound = this.game.audio.register({

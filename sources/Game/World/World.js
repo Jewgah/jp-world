@@ -81,7 +81,9 @@ export class World
         }
         else if(step === 2)
         {
-            this.whispers = new Whispers()
+            // jp-world: whispers need the multiplayer server, which this fork does not run
+            if(import.meta.env.VITE_SERVER_URL)
+                this.whispers = new Whispers()
         }
     }
 

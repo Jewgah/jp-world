@@ -1,0 +1,54 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --force
+      - run: npm run build
+        env:
+          # No multiplayer server and no analytics in this fork
+          VITE_COMPRESSED: '1'
+          VITE_MUSIC: '1'
+          VITE_LOG: '1'
+          VITE_GAME_PUBLIC: '1'
+          VITE_WHISPERS_COUNT: '30'
+      # Bruno's own images, labels and screens are no longer referenced: keep them out of the site
+      - name: Strip unreferenced upstream assets
+        run: |
+          find dist/projects/images dist/lab/images -type f ! -name 'jp-*' -delete
+          find dist/career -type f ! -name 'jp*' -delete
+          find dist/timeMachine -type f ! -name 'jp*' -delete
+          rm -rf dist/blackFriday dist/ui/whispers dist/ui/discord.svg dist/ui/previews/whispers.webp
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

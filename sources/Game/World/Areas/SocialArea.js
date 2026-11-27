@@ -23,9 +23,11 @@ export class SocialArea extends Area
             })
         }
 
+        // jp-world: keep only the logos Jordan has an account on, drop the OnlyFans gag
+        this.removeObjects(/^(x|bluesky|youtube|twitch|discord|onlyfans)(\.\d+)?$/)
+
         this.setLinks()
         this.setFans()
-        this.setOnlyFans()
         this.setStatue()
         // this.setFWA()
         this.setAchievement()
@@ -34,11 +36,11 @@ export class SocialArea extends Area
     setLinks()
     {
         const radius = 6
-        let i = 0
 
         for(const link of socialData)
         {
-            const angle = i * Math.PI / (socialData.length - 1)
+            // jp-world: each link sits on its baked logo slot (0 to 7 around the statue)
+            const angle = link.slot * Math.PI / 7
             const position = this.center.clone()
             position.x += Math.cos(angle) * radius
             position.y = 1
@@ -51,10 +53,7 @@ export class SocialArea extends Area
                 InteractivePoints.STATE_CONCEALED,
                 () =>
                 {
-                    if(link.url)
-                        window.open(link.url, '_blank')
-                    else(link.modal)
-                        this.game.modals.open(link.modal)
+                    window.open(link.url, '_blank', 'noopener')
                 },
                 () =>
                 {
@@ -69,8 +68,6 @@ export class SocialArea extends Area
                     this.game.inputs.interactiveButtons.removeItems(['interact'])
                 }
             )
-            
-            i++
         }
     }
 
@@ -167,32 +164,6 @@ export class SocialArea extends Area
             // Achievement
             this.game.achievements.setProgress('fan', 1)
         }
-    }
-
-    setOnlyFans()
-    {
-        const interactiveArea = this.game.interactivePoints.create(
-            this.references.items.get('onlyFans')[0].position,
-            'OnlyFans',
-            InteractivePoints.ALIGN_RIGHT,
-            InteractivePoints.STATE_CONCEALED,
-            () =>
-            {
-                this.fans.pop()
-            },
-            () =>
-            {
-                this.game.inputs.interactiveButtons.addItems(['interact'])
-            },
-            () =>
-            {
-                this.game.inputs.interactiveButtons.removeItems(['interact'])
-            },
-            () =>
-            {
-                this.game.inputs.interactiveButtons.removeItems(['interact'])
-            }
-        )
     }
 
     setStatue()

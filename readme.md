@@ -1,6 +1,24 @@
-# Folio 2025
+Adapted from [brunosimon/folio-2025](https://github.com/brunosimon/folio-2025) (MIT)
 
-![image info](./static/social/share-image.png)
+# jp-world
+
+Jordan Perez's drivable portfolio world, live at https://jewgah.github.io/jp-world/
+
+The world engine, physics, 3D art and music are Bruno Simon's, from his folio-2025 portfolio, released under the MIT license (see `license.md`, kept as is). This fork swaps in my own content and removes everything that needs his backend.
+
+![jp-world](./docs/screenshot.jpg)
+
+## Changes from upstream
+
+- Identity: page title, meta tags, menu home text, console banner and tab title now read Jordan Perez. The baked "BRUNO SIMON" letters on the landing are replaced at runtime by physical voxel letters spelling "JORDAN PEREZ".
+- Credit: a fixed "World engine by Bruno Simon (folio-2025, MIT)" link in the corner, plus a credit in the menu home and the "Behind the scene" page.
+- Projects: the projects board and the lab list show my products and open-source repos (Fashnable, Fixhos, Kaplapp, Finterest, Infinify.ai, shippost, claude-code-skills), with new images loaded as jpg.
+- Career: the career lanes show my timeline (Technion, IDF, Ariel University, Hakolkal, DPO, JD Solutions) from 2014, with new labels.
+- Social plaza: only GitHub, LinkedIn and mail remain; the other baked logos (X, Bluesky, YouTube, Twitch, Discord, OnlyFans) are removed.
+- Time machine: the TV shows my name and opens https://jordanperez.dev
+- Backend: the multiplayer server, whispers, the Discord modal, Google Analytics and the achievements that need the server are removed or disabled. The circuit leaderboard simply shows "offline".
+- Look: menu colors moved toward #050310 and #4cc9f0, new favicon and share image.
+- Deploy: GitHub Pages through `.github/workflows/deploy.yml` (Vite `base: '/jp-world/'`). The workflow strips Bruno's no longer referenced images (old project, lab, career and TV textures) from the published build; the files stay in the repo untouched.
 
 ## Setup
 

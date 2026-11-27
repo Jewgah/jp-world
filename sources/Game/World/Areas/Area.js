@@ -69,6 +69,24 @@ export class Area
         }
     }
 
+    // jp-world: drop baked objects (by cleaned model name) for good, so a reset never brings them back
+    removeObjects(nameRegexp)
+    {
+        for(const object of [...this.objects.items])
+        {
+            const object3D = object.visual?.object3D
+            if(!object3D || !nameRegexp.test(object3D.name))
+                continue
+
+            this.game.objects.disable(object)
+            this.game.objects.list.forEach((item, key) => { if(item === object) this.game.objects.list.delete(key) })
+            this.objects.items.splice(this.objects.items.indexOf(object), 1)
+            const hideableIndex = this.objects.hideable.indexOf(object3D)
+            if(hideableIndex !== -1)
+                this.objects.hideable.splice(hideableIndex, 1)
+        }
+    }
+
     setBounding()
     {
         let zoneReference = this.references.items.get('zoneBounding')

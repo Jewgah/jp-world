@@ -1,10 +1,6 @@
+// slot: index of the baked logo statue around the social plaza (3 mail, 5 GitHub, 6 LinkedIn)
 export default [
-    { name: 'X', url: 'https://x.com/bruno_simon', align: 'right' },
-    { name: 'Bluesky', url: 'https://bsky.app/profile/bruno-simon.bsky.social', align: 'right' },
-    { name: 'Youtube', url: 'https://www.youtube.com/@BrunoSimon', align: 'right' },
-    { name: 'Mail', url: 'mailto:simon.bruno.77@gmail.com', align: 'right' },
-    { name: 'Twitch', url: 'https://www.twitch.tv/bruno_simon_dev', align: 'right' },
-    { name: 'GitHub', url: 'https://github.com/brunosimon', align: 'right' },
-    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/simonbruno77/', align: 'left' },
-    { name: 'Discord', modal: 'discord', align: 'left' },
+    { name: 'GitHub', url: 'https://github.com/Jewgah', align: 'right', slot: 5 },
+    { name: 'Mail', url: 'mailto:jordanlloydperez@gmail.com', align: 'right', slot: 3 },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/jordan-buddy-perez/', align: 'left', slot: 6 },
 ]

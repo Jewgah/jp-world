@@ -5,6 +5,7 @@ import { InteractivePoints } from '../../InteractivePoints.js'
 import { Area } from './Area.js'
 import gsap from 'gsap'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 export class LandingArea extends Area
 {
@@ -23,17 +24,77 @@ export class LandingArea extends Area
 
     setLetters()
     {
+        // jp-world: the baked letters spell Bruno's name. Keep their line, pose and material,
+        // drop them, and stack voxel letters spelling "JORDAN PEREZ" along the same line.
         const references = this.references.items.get('letters')
+        const originals = references
+            .map(reference => reference.userData.object.visual.object3D)
+            .sort((a, b) => a.position.x - b.position.x)
+        let source = null
+        originals[0].traverse(child => { if(child.isMesh && !source) source = child })
+        const material = source.material
+        // Every voxel samples the palette at the original letter's uv, so it gets the same flat color
+        const paletteUv = [ source.geometry.attributes.uv.getX(0), source.geometry.attributes.uv.getY(0) ]
+        const first = originals[0].position.clone()
+        const last = originals[originals.length - 1].position.clone()
+        const quaternion = originals[0].quaternion.clone()
+        this.removeObjects(/^refLetters/)
 
-        for(const reference of references)
+        const glyphs = {
+            J: ['..###', '...#.', '...#.', '#..#.', '.##..'],
+            O: ['.###.', '#...#', '#...#', '#...#', '.###.'],
+            R: ['####.', '#...#', '####.', '#..#.', '#...#'],
+            D: ['####.', '#...#', '#...#', '#...#', '####.'],
+            A: ['.###.', '#...#', '#####', '#...#', '#...#'],
+            N: ['#...#', '##..#', '#.#.#', '#..##', '#...#'],
+            P: ['####.', '#...#', '####.', '#....', '#....'],
+            E: ['#####', '#....', '####.', '#....', '#####'],
+            Z: ['#####', '...#.', '..#..', '.#...', '#####'],
+        }
+        const cell = { x: 0.17, y: 0.25, z: 0.4 }
+        const text = 'JORDAN PEREZ'
+        const direction = last.clone().sub(first)
+        const start = first.clone().addScaledVector(direction, - 0.05)
+        const step = direction.clone().multiplyScalar(1.1 / (text.length - 1))
+
+        for(let i = 0; i < text.length; i++)
         {
-            const physical = reference.userData.object.physical
-            physical.colliders[0].setActiveEvents(this.game.RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS)
-            physical.colliders[0].setContactForceEventThreshold(5)
-            physical.onCollision = (force, position) =>
+            const rows = glyphs[text[i]]
+            if(!rows)
+                continue
+
+            const boxes = []
+            rows.forEach((row, y) => [...row].forEach((pixel, x) =>
             {
-                this.game.audio.groups.get('hitBrick').playRandomNext(force, position)
-            }
+                if(pixel !== '#')
+                    return
+                const box = new THREE.BoxGeometry(cell.x, cell.y, cell.z)
+                box.translate((x - 2) * cell.x, (4 - y) * cell.y + cell.y * 0.5, 0)
+                for(let v = 0; v < box.attributes.uv.count; v++)
+                    box.attributes.uv.setXY(v, ...paletteUv)
+                boxes.push(box)
+            }))
+            const mesh = new THREE.Mesh(mergeGeometries(boxes), material)
+            const position = start.clone().addScaledVector(step, i)
+            mesh.position.copy(position)
+            mesh.quaternion.copy(quaternion)
+
+            this.game.objects.add(
+                { model: mesh, updateMaterials: false },
+                {
+                    type: 'dynamic',
+                    position,
+                    rotation: quaternion,
+                    mass: 0.2,
+                    sleeping: true,
+                    contactThreshold: 5,
+                    onCollision: (force, position) =>
+                    {
+                        this.game.audio.groups.get('hitBrick').playRandomNext(force, position)
+                    },
+                    colliders: [ { shape: 'cuboid', parameters: [ cell.x * 2.5, cell.y * 2.5, cell.z * 0.5 ], position: { x: 0, y: cell.y * 2.5, z: 0 }, category: 'object' } ],
+                }
+            )
         }
     }
 

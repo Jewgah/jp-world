@@ -80,6 +80,8 @@ export class Options
     setServer()
     {
         const element = this.element.querySelector('.js-server')
+        if(!element) // jp-world: no multiplayer server, so the menu has no server row
+            return
         const text = element.querySelector('span')
         const tooltip = element.querySelector('.js-tooltip')
         

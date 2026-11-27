@@ -7,6 +7,8 @@ import { Area } from './Area.js'
 
 export class CareerArea extends Area
 {
+    static YEAR_START = 2014
+
     constructor(references)
     {
         super(references)
@@ -69,6 +71,19 @@ export class CareerArea extends Area
         
         const lineGroups = this.references.items.get('line')
 
+        // jp-world: Jordan's timeline. Keyed by the baked slot, each entry moves its stone to the start year
+        // (one world unit = one year from yearStart) and swaps the label. Lanes: careerHetic, careerUzik,
+        // careerImmersiveGarden and careerOnlineTeacher share one lane, so their years must not overlap.
+        const yearOriginZ = this.references.items.get('year')[0].position.z
+        const timeline = {
+            careerHetic:           { texture: 'careerJpTechnion',    start: 2014, size: 2, hasEnd: true,  color: 'blue' },
+            careerUzik:            { texture: 'careerJpIdf',         start: 2016, size: 2, hasEnd: true,  color: 'purple' },
+            careerImmersiveGarden: { texture: 'careerJpDpo',         start: 2022, size: 2, hasEnd: true,  color: 'orange' },
+            careerOnlineTeacher:   { texture: 'careerJpJdSolutions', start: 2024, size: 2, hasEnd: false, color: 'orange' },
+            careerFreelancer:      { texture: 'careerJpHakolkal',    start: 2021, size: 5, hasEnd: false, color: 'orange' },
+            careerIRLTeacher:      { texture: 'careerJpAriel',       start: 2019, size: 4, hasEnd: true,  color: 'blue' },
+        }
+
         const colors = {
             blue: uniform(color('#5390ff')),
             orange: uniform(color('#ff8039')),
@@ -80,10 +95,12 @@ export class CareerArea extends Area
         {
             const line = {}
             line.group = group
-            line.size = parseFloat(line.group.userData.size)
-            line.hasEnd = line.group.userData.hasEnd
-            line.color = line.group.userData.color
-            line.texture = this.game.resources[`${line.group.userData.texture}Texture`]
+            const entry = timeline[line.group.userData.texture]
+            line.group.position.z = yearOriginZ - (entry.start - CareerArea.YEAR_START)
+            line.size = entry.size
+            line.hasEnd = entry.hasEnd
+            line.color = entry.color
+            line.texture = this.game.resources[`${entry.texture}Texture`]
 
             line.stone = line.group.children.find(child => child.name.startsWith('stone'))
             line.stone.position.y = 0
@@ -153,9 +170,9 @@ export class CareerArea extends Area
         this.year = {}
         this.year.group = this.references.items.get('year')[0]
         this.year.originZ = this.year.group.position.z
-        this.year.size = 17
+        this.year.size = 12
         this.year.offsetTarget = 0
-        this.year.start = 2008
+        this.year.start = CareerArea.YEAR_START
         this.year.current = this.year.start
 
         //    Digit indexes
